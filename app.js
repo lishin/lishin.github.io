@@ -407,12 +407,12 @@
       tags: ['Rust', 'GPUI', 'Glass Science']
     },
     {
-      name: 'AutoMesh',
-      url: 'https://github.com/lishin/auto_mesh',
-      lang: 'Python / Gmsh',
-      zh: 'YAML 驅動的自動化 3D 幾何建模與網格生成管線（Gmsh），直通 OpenFOAM、MOOSE 與 CalculiX / Abaqus。',
-      en: 'YAML-driven automatic 3D modeling and Gmsh meshing pipeline targeting OpenFOAM, MOOSE, and CalculiX/Abaqus.',
-      tags: ['Gmsh', 'OpenFOAM', 'FEM / CFD']
+      name: 'OpenMPS',
+      url: 'https://github.com/lishin/openmps',
+      lang: 'C++',
+      zh: '移動粒子半隱式法（Moving Particle Semi-implicit, MPS）開源 C++ 實作，用於無網格計算流體與自由液面模擬。',
+      en: 'Open-source C++ implementation of the Moving Particle Semi-implicit (MPS) method for meshless fluid and free-surface simulations.',
+      tags: ['C++', 'MPS Method', 'Computational Fluid']
     },
     {
       name: 'SciGlass & Furnace Models',
@@ -626,6 +626,9 @@
     currentLang = lang;
     localStorage.setItem('fh-lang', lang);
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+    document.title = lang === 'zh'
+      ? '洪立昕 博士 | Dr. Frank Hung — 先進玻璃材料與計算物理研發領袖'
+      : 'Dr. Frank Hung (洪立昕 博士) — Advanced Glass Materials & Computational Physics R&D Leader';
     $('#lang-toggle').textContent = lang === 'zh' ? 'EN' : '繁中';
 
     $$('[data-i18n]').forEach((el) => {
@@ -669,7 +672,7 @@
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(Math.max(Math.floor((width * height) / 17000), 34), 85);
+      const count = Math.min(Math.max(Math.floor((width * height) / 24000), 28), 54);
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -680,10 +683,22 @@
       }));
     }
 
+    let heroVisible = true;
+    const heroVisObserver = new IntersectionObserver((entries) => {
+      heroVisible = entries[0].isIntersecting;
+    }, { threshold: 0 });
+    heroVisObserver.observe($('.hero'));
+
     function draw() {
+      if (!heroVisible && !reducedMotion) {
+        requestAnimationFrame(draw);
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
       const isLight = currentTheme === 'light';
-      const maxDist = 148;
+      const maxDist = 140;
+      const maxDistSq = maxDist * maxDist;
+      const mouseDistSq = 130 * 130;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -697,8 +712,9 @@
           if (mouse.active) {
             const dx = p.x - mouse.x;
             const dy = p.y - mouse.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 130 && dist > 0.1) {
+            const distSq = dx * dx + dy * dy;
+            if (distSq < mouseDistSq && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
               const force = (130 - dist) / 130;
               p.x += (dx / dist) * force * 1.6;
               p.y += (dy / dist) * force * 1.6;
@@ -710,9 +726,9 @@
           const q = particles[j];
           const dx = p.x - q.x;
           const dy = p.y - q.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * (isLight ? 0.16 : 0.24);
+          const distSq = dx * dx + dy * dy;
+          if (distSq < maxDistSq) {
+            const alpha = (1 - Math.sqrt(distSq) / maxDist) * (isLight ? 0.16 : 0.24);
             ctx.strokeStyle = isLight
               ? `rgba(2, 132, 199, ${alpha})`
               : `rgba(56, 189, 248, ${alpha})`;
@@ -829,8 +845,12 @@
       progress.style.width = docH > 0 ? `${Math.min((y / docH) * 100, 100)}%` : '0%';
 
       let activeId = '';
-      for (const sec of sections) {
-        if (y >= sec.offsetTop - 160) activeId = sec.id;
+      if (window.innerHeight + y >= document.documentElement.scrollHeight - 24 && sections.length) {
+        activeId = sections[sections.length - 1].id;
+      } else {
+        for (const sec of sections) {
+          if (y >= sec.offsetTop - 160) activeId = sec.id;
+        }
       }
       navAnchors.forEach((a) => {
         a.classList.toggle('active', a.getAttribute('href') === `#${activeId}`);

@@ -12,14 +12,14 @@
   --border: rgba(148, 163, 184, 0.14);
   --border-highlight: rgba(56, 189, 248, 0.38);
   --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
   --accent-cyan: #38bdf8;
   --accent-indigo: #818cf8;
   --accent-amber: #fbbf24;
   --accent-emerald: #34d399;
   --gradient-prism: linear-gradient(135deg, #38bdf8 0%, #818cf8 52%, #fbbf24 100%);
-  --gradient-btn: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+  --gradient-btn: linear-gradient(135deg, #0369a1 0%, #4338ca 100%);
   --shadow-card: 0 12px 40px -12px rgba(2, 6, 23, 0.65);
   --shadow-glow: 0 0 40px -8px rgba(56, 189, 248, 0.25);
   --radius-sm: 8px;
